@@ -309,30 +309,63 @@
   CONFUSABLE.forEach(g => g.forEach(a => { conf[a] = (conf[a] || []).concat(g.filter(b => b !== a && byEn[b])); }));
   let recent = [], qn = 0, missed = [], right = 0, asked = 0;
 
+  // ---------- pamięć gracza: statystyki słówek ----------
+  // n: ile razy padło, ok: ile dobrze, e: „waga błędów” (rośnie po złej odpowiedzi, maleje po dobrej), t: kiedy ostatnio
+  const STATS_KEY = 'inglisz-stats', CH_KEY = 'inglisz-ch';
+  let stats = {};
+  try { stats = JSON.parse(localStorage.getItem(STATS_KEY)) || {}; } catch (e) {}
+  const saveStats = () => { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {} };
+  function record(w, good) {
+    const r = stats[w.en] || (stats[w.en] = { n: 0, ok: 0, e: 0, t: 0 });
+    r.n++; r.t = Date.now();
+    if (good) { r.ok++; r.e = Math.round(r.e * 50) / 100; }
+    else r.e = Math.min(6, r.e + 1.5);
+    saveStats();
+  }
+  // im więcej błędów, tym częściej; nowe słówka trochę częściej niż już opanowane
+  const weight = w => { const r = stats[w.en]; return r ? 1 + 3 * r.e + (r.ok >= 3 && r.e < .3 ? -.5 : 0) : 1.5; };
+
+  let chapters = CHAPTERS.slice(1); // domyślnie nowe rozdziały
+  try { const c = JSON.parse(localStorage.getItem(CH_KEY)); if (Array.isArray(c) && c.some(x => CHAPTERS.includes(x))) chapters = c.filter(x => CHAPTERS.includes(x)); } catch (e) {}
+  let ACTIVE = [];
+  const setActive = () => { ACTIVE = WORDS.filter(w => chapters.includes(w.ch)); };
+  setActive();
+
+  function weightedPick(list) {
+    let sum = 0; list.forEach(w => sum += weight(w));
+    let r = Math.random() * sum;
+    for (const w of list) { r -= weight(w); if (r <= 0) return w; }
+    return list[list.length - 1];
+  }
   function nextWord() {
-    const pool = [];
-    WORDS.forEach(w => { if (!recent.includes(w.en)) for (let i = 0; i < (w.star ? 4 : 1); i++) pool.push(w); });
-    const w = pick(pool);
+    // 90% podkreślone, 10% pozostałe
+    const stars = ACTIVE.filter(w => w.star), rest = ACTIVE.filter(w => !w.star);
+    let base = (Math.random() < 0.9 ? stars : rest);
+    if (!base.length) base = stars.length ? stars : rest;
+    const keep = Math.min(25, Math.floor(base.length / 2));
+    let pool = base.filter(w => !recent.slice(-keep).includes(w.en));
+    if (!pool.length) pool = base;
+    const w = weightedPick(pool);
     recent.push(w.en); if (recent.length > 25) recent.shift();
     return w;
   }
   function distractors(w) {
     const ok = d => d.en !== w.en && !overlap(w, d);
     const tricky = [];
-    (conf[w.en] || []).forEach(e => ok(byEn[e]) && tricky.push(byEn[e]));
-    WORDS.forEach(d => {
+    (conf[w.en] || []).forEach(e => ok(byEn[e]) && chapters.includes(byEn[e].ch) && tricky.push(byEn[e]));
+    ACTIVE.forEach(d => {
       if (!ok(d) || tricky.includes(d)) return;
       const L = lev(d.en.toLowerCase(), w.en.toLowerCase());
       if (L <= Math.max(2, w.en.length / 3) || (d.en.slice(0, 3) === w.en.slice(0, 3) && d.en.length > 3)) tricky.push(d);
     });
-    const sameCat = WORDS.filter(d => ok(d) && d.cat === w.cat && !tricky.includes(d));
-    const other = WORDS.filter(d => ok(d) && d.cat !== w.cat);
+    const sameCat = ACTIVE.filter(d => ok(d) && d.cat === w.cat && !tricky.includes(d));
+    const other = ACTIVE.filter(d => ok(d) && d.cat !== w.cat);
     const res = [];
     const add = list => { const c = list.filter(d => !res.includes(d) && !res.some(r => overlap(r, d))); if (c.length) res.push(pick(c)); };
     // 1 mylący + 1 łatwy, czasem 2 mylące (rośnie z czasem)
     add(tricky.length ? tricky : sameCat);
     if (Math.random() < Math.min(0.6, 0.15 + qn * 0.04)) add(sameCat.length ? sameCat : other); else add(other);
-    while (res.length < 2) add(WORDS.filter(ok));
+    while (res.length < 2) add(ACTIVE.filter(ok));
     return res;
   }
 
@@ -412,7 +445,7 @@
       $('#turn').className = attackTurn ? 'atk' : 'def';
       const w = nextWord();
       const good = await ask(w, dir);
-      asked++; if (good) right++; else if (!missed.includes(w)) missed.push(w);
+      asked++; record(w, good); if (good) right++; else if (!missed.includes(w)) missed.push(w);
       const big = rnd(15, 20), small = rnd(10, 14);
       if (attackTurn && good) await attack(P, C, pick(P.h.weapons), true, big);
       else if (attackTurn) { await attack(P, C, pick(P.h.weapons), false, 0); if (C.hp > 0) await attack(C, P, pick(C.h.weapons), true, small); }
@@ -445,7 +478,7 @@
     mode = 'select';
     projectiles.length = 0; particles.length = 0;
     selA = new Fighter('arthur', 52, 1); selN = new Fighter('nigel', 128, -1);
-    $('#end').classList.remove('show'); $('#select').classList.add('show');
+    $('#end').classList.remove('show'); $('#stats').classList.remove('show'); $('#select').classList.add('show');
     $('#hud').classList.remove('on');
   }
   function choose(key) {
@@ -465,6 +498,32 @@
       Sound.init(); Sound.play('tick');
     });
   });
+  const chapBox = $('#chap');
+  CHAPTERS.forEach(c => {
+    const b = document.createElement('button');
+    b.textContent = c; b.classList.toggle('on', chapters.includes(c));
+    b.addEventListener('click', () => {
+      const on = !chapters.includes(c);
+      if (!on && chapters.length === 1) return; // zawsze przynajmniej jeden rozdział
+      chapters = on ? chapters.concat(c) : chapters.filter(x => x !== c);
+      b.classList.toggle('on', on); setActive();
+      try { localStorage.setItem(CH_KEY, JSON.stringify(chapters)); } catch (e) {}
+      Sound.init(); Sound.play('tick');
+    });
+    chapBox.appendChild(b);
+  });
+  function showStats() {
+    const seen = ACTIVE.filter(w => stats[w.en]);
+    const good = seen.filter(w => stats[w.en].e < .3 && stats[w.en].ok >= 2).length;
+    const stars = ACTIVE.filter(w => w.star);
+    $('#statsSum').innerHTML = `Opanowane <b>${good}</b> / ${ACTIVE.length}<br><small>podkreślone: ${stars.filter(w => stats[w.en] && stats[w.en].e < .3 && stats[w.en].ok >= 2).length} / ${stars.length}</small>`;
+    const hard = seen.filter(w => stats[w.en].e > 0).sort((a, b) => stats[b.en].e - stats[a.en].e).slice(0, 15);
+    $('#hard').innerHTML = hard.map(w => `<li><b>${w.en}</b> <span>${w.pl} · ${stats[w.en].ok}/${stats[w.en].n}</span></li>`).join('');
+    $('#hardBox').style.display = hard.length ? '' : 'none';
+    $('#stats').classList.add('show');
+  }
+  $('#statsBtn').addEventListener('click', () => { Sound.init(); Sound.play('pop'); showStats(); });
+  $('#statsClose').addEventListener('click', () => { Sound.play('pop'); $('#stats').classList.remove('show'); });
   $('#again').addEventListener('click', () => { Sound.play('pop'); toSelect(); });
   const muteBtn = $('#mute');
   const setMuteUI = () => muteBtn.classList.toggle('off', Sound.isMuted());
