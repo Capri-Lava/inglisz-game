@@ -1,5 +1,6 @@
-// Słówka z podręcznika (rozdział „Człowiek”). Format: angielski | polski | kategoria | * = podkreślone / trudne
+// Słówka z podręcznika (rozdziały: Człowiek, Życie rodzinne, Dom). Linia „## Nazwa” zaczyna rozdział. Format: angielski | polski | kategoria | * = podkreślone / trudne
 const WORDS_RAW = `
+## Człowiek
 address|adres|dane
 age|wiek|dane
 citizen|obywatel|dane
@@ -228,6 +229,210 @@ respect|szanować, szacunek|uczucia
 sadness|smutek|uczucia
 shiver|dreszcz, drżenie|uczucia|*
 worry|martwić się|uczucia
+## Rodzina
+adolescence|okres dojrzewania|okresy|*
+adult|dorosły|okresy
+adulthood|wiek dorosły|okresy|*
+at the age of|w wieku|okresy
+birth|narodziny|okresy
+child|dziecko|okresy
+childhood|dzieciństwo|okresy
+death|śmierć|okresy|*
+die|umrzeć|okresy|*
+generation|pokolenie|okresy
+grow up|dorosnąć|okresy
+grown-up|dorosły|okresy|*
+marriage|małżeństwo|okresy|*
+middle age|wiek średni|okresy
+old age|starość|okresy
+youth|młodość|okresy|*
+acquaintance|znajomy|rodzina|*
+an only child|jedynak|rodzina
+aunt|ciocia|rodzina
+best friend|najlepszy przyjaciel|rodzina
+boyfriend|chłopak (sympatia)|rodzina
+bride|panna młoda|rodzina|*
+groom|pan młody|rodzina|*
+brother|brat|rodzina
+children|dzieci|rodzina
+cousin|kuzyn, kuzynka|rodzina
+daughter|córka|rodzina
+daughter-in-law|synowa|rodzina|*
+ex-husband|były mąż|rodzina
+ex-wife|była żona|rodzina
+father-in-law|teść|rodzina|*
+flatmate|współlokator (mieszkanie)|rodzina|*
+foster children|przybrane dzieci|rodzina|*
+foster parents|przybrani rodzice|rodzina|*
+girlfriend|dziewczyna (sympatia)|rodzina
+grandchildren|wnuki|rodzina
+grandfather|dziadek|rodzina
+grandmother|babcia|rodzina
+grandparents|dziadkowie|rodzina
+husband|mąż|rodzina
+mother|mama, matka|rodzina
+nephew|siostrzeniec, bratanek|rodzina
+niece|siostrzenica, bratanica|rodzina
+parents|rodzice|rodzina
+relative|krewny|rodzina|*
+roommate|współlokator (pokój)|rodzina
+siblings|rodzeństwo|rodzina
+sister|siostra|rodzina
+sister-in-law|szwagierka, bratowa|rodzina|*
+son|syn|rodzina
+son-in-law|zięć|rodzina|*
+stepfather|ojczym|rodzina
+stepmother|macocha|rodzina
+twin|bliźniak|rodzina
+uncle|wujek|rodzina
+wife|żona|rodzina
+bring up children|wychowywać dzieci|codzienne|*
+brush teeth|myć zęby|codzienne
+buy|kupować|codzienne
+clean|sprzątać, czyścić|codzienne
+comb|grzebień; czesać|codzienne|*
+get dressed|ubierać się|codzienne
+get up|wstawać z łóżka|codzienne
+go|iść, jechać|codzienne
+go shopping|iść na zakupy|codzienne
+have a meal|jeść posiłek|codzienne
+have a rest|odpoczywać|codzienne
+have a shower|brać prysznic|codzienne
+have breakfast|jeść śniadanie|codzienne
+have dinner|jeść obiad|codzienne
+have lunch|jeść lunch|codzienne
+have supper|jeść kolację|codzienne|*
+hoover|odkurzacz; odkurzać|codzienne|*
+learn|uczyć się|codzienne
+look after|opiekować się|codzienne
+sell|sprzedawać|codzienne
+shave|golić się|codzienne|*
+wake up|obudzić się|codzienne
+walk the dog|wyprowadzać psa|codzienne
+wash|myć|codzienne
+work|pracować|codzienne
+collect|kolekcjonować, zbierać|wolny
+go dancing|iść potańczyć|wolny
+go out with friends|spotykać się ze znajomymi|wolny
+go swimming|iść popływać|wolny
+go to the cinema|iść do kina|wolny
+listen to music|słuchać muzyki|wolny
+listen to the radio|słuchać radia|wolny
+play cards|grać w karty|wolny
+play computer games|grać w gry komputerowe|wolny
+play the piano|grać na pianinie|wolny
+read|czytać|wolny
+take up a hobby|zacząć uprawiać hobby|wolny|*
+watch TV|oglądać telewizję|wolny
+All Saints' Day|Wszystkich Świętych|swieta|*
+anniversary|rocznica|swieta
+birthday|urodziny|swieta
+birthday party|przyjęcie urodzinowe|swieta
+Christmas|Boże Narodzenie|swieta
+Christmas Eve|Wigilia|swieta
+Christmas tree|choinka|swieta
+Easter|Wielkanoc|swieta
+funeral|pogrzeb|swieta|*
+honeymoon|miesiąc miodowy|swieta|*
+Independence Day|Dzień Niepodległości|swieta
+New Year's Day|Nowy Rok|swieta
+New Year's Eve|Sylwester|swieta
+Valentine's Day|Walentynki|swieta
+wedding|ślub|swieta
+wedding reception|wesele, przyjęcie ślubne|swieta|*
+## Dom
+apartment|mieszkanie|miejsca
+attic|strych, poddasze|miejsca|*
+balcony|balkon|miejsca
+bathroom|łazienka|miejsca
+bedroom|sypialnia|miejsca
+bedsitter|kawalerka|miejsca
+block of flats|blok mieszkalny|miejsca
+bungalow|dom parterowy|miejsca
+capital city|stolica|miejsca
+castle|zamek|miejsca
+cellar|piwnica|miejsca|*
+city|miasto (duże)|miejsca
+corridor|korytarz|miejsca
+cottage|domek, chatka|miejsca
+country|wieś, kraj|miejsca
+detached house|dom wolnostojący|miejsca|*
+flat|mieszkanie|miejsca
+floor|piętro|miejsca
+furnished|umeblowany|miejsca
+garage|garaż|miejsca
+ground floor|parter|miejsca
+hall|przedpokój, hol|miejsca
+home town|miasto rodzinne|miejsca
+kitchen|kuchnia|miejsca
+living room|salon|miejsca
+mansion|dwór|miejsca|*
+old town|Stare Miasto|miejsca
+on the first floor|na pierwszym piętrze|miejsca
+resort|kurort|miejsca
+room|pokój|miejsca
+semi-detached house|bliźniak (dom)|miejsca
+skyscraper|drapacz chmur|miejsca
+staircase|klatka schodowa|miejsca
+suburbs|przedmieścia|miejsca|*
+terraced house|dom szeregowy|miejsca|*
+toilet|toaleta|miejsca
+town|miasteczko|miejsca
+village|wioska|miejsca
+arm-chair|fotel|meble
+bath|wanna|meble
+bed|łóżko|meble
+bedside table|stolik nocny|meble
+bookcase|biblioteczka|meble
+bookshelf|półka na książki|meble
+carpet|dywan|meble
+central heating|centralne ogrzewanie|meble
+chair|krzesło|meble
+coffee table|ława|meble
+computer table|stolik pod komputer|meble
+cooker|kuchenka|meble
+cupboard|kredens, szafka w kuchni|meble
+curtains|zasłony|meble
+desk|biurko|meble
+dishwasher|zmywarka|meble
+duvet|kołdra|meble|*
+fence|ogrodzenie, płot|meble|*
+fridge|lodówka|meble
+furniture|meble|meble
+kettle|czajnik|meble
+lamp|lampa, lampka|meble
+mattress|materac|meble|*
+microwave oven|mikrofalówka|meble
+mirror|lustro|meble
+picture|obraz|meble
+pillow|poduszka|meble
+radiator|grzejnik|meble|*
+sheet|prześcieradło|meble|*
+shower|prysznic|meble
+sink|zlew|meble
+sofa|sofa|meble
+stairs|schody|meble
+table|stół|meble
+tap|kran|meble|*
+wall|ściana|meble
+wardrobe|szafa na ubrania|meble
+washbasin|umywalka|meble
+washing machine|pralka|meble
+decorate|odnawiać|prace
+install|instalować|prace
+leak|cieknąć|prace|*
+mend|naprawiać|prace|*
+paint|malować|prace
+clean the flat|posprzątać mieszkanie|prace
+clean the table|posprzątać ze stołu|prace
+cook a meal|ugotować posiłek|prace
+do housework|wykonywać prace domowe|prace
+do the cooking|gotować|prace
+do the ironing|prasować|prace
+do the washing|zrobić pranie|prace
+do the washing-up|zmywać naczynia|prace|*
+throw out the rubbish|wyrzucić śmieci|prace
+wash the dishes|zmywać naczynia|prace
 `;
 
 // Pary celowo mylące (podobne słowa / „fałszywi przyjaciele”)
@@ -245,10 +450,23 @@ const CONFUSABLE = [
   ['modest','narrow-minded','gullible'],['independent','intelligent'],['faith','fear'],
   ['hope','joy'],['shiver','worry'],['average','average height'],['medium length','medium height'],
   ['have a fringe','curly','wavy'],['corduroy','denim','cotton'],['citizen','citizenship'],
-  ['loose','baggy','tight'],['chest','stomach','back'],['shoulder','elbow','arm']
+  ['loose','baggy','tight'],['chest','stomach','back'],['shoulder','elbow','arm'],
+  ['son-in-law','daughter-in-law','father-in-law','sister-in-law'],['bride','groom'],
+  ['flatmate','roommate'],['foster children','foster parents'],['adolescence','adulthood','youth'],
+  ['death','die','birth'],['marriage','wedding','wedding reception'],['relative','acquaintance'],
+  ['funeral','honeymoon','anniversary'],['nephew','niece','cousin'],['stepfather','stepmother'],
+  ['have supper','have dinner','have lunch'],['hoover','shave','comb'],['take up a hobby','collect'],
+  ['attic','cellar','corridor'],['detached house','semi-detached house','terraced house','bungalow'],
+  ['mansion','cottage','castle'],['suburbs','village','old town'],['duvet','pillow','sheet','mattress'],
+  ['fence','wall'],['radiator','central heating'],['tap','sink','washbasin'],['leak','mend','install'],
+  ['do the washing-up','do the washing','do the ironing'],['cupboard','wardrobe','bookcase'],
+  ['All Saints\' Day','Independence Day','Valentine\'s Day'],['bedsitter','bedside table']
 ];
 
-const WORDS = WORDS_RAW.trim().split('\n').map(l => {
+const CHAPTERS = [];
+const WORDS = [];
+WORDS_RAW.trim().split('\n').forEach(l => {
+  if (l.startsWith('## ')) { CHAPTERS.push(l.slice(3).trim()); return; }
   const [en, pl, cat, star] = l.split('|');
-  return { en, pl, cat, star: star === '*' };
+  WORDS.push({ en, pl, cat, star: star === '*', ch: CHAPTERS[CHAPTERS.length - 1] });
 });

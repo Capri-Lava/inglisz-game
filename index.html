@@ -50,12 +50,23 @@
 
         <div id="select" class="screen show">
           <h1>Inglisz<br>Game</h1>
+          <div class="tempo chap" id="chap"></div>
           <p class="sub">Wybierz bohatera</p>
+          <button id="statsBtn" aria-label="Postępy"><svg viewBox="0 0 24 24"><path d="M4 20V11h4v9zM10 20V5h4v15zM16 20v-6h4v6z" fill="currentColor"/></svg></button>
           <div class="tempo"><span>Tempo</span>
             <button data-tempo="1">1 s</button><button data-tempo="2">2 s</button><button data-tempo="3">3 s</button>
           </div>
           <button class="pickzone l" data-hero="arthur"><span>King Arthur</span></button>
           <button class="pickzone r" data-hero="nigel"><span>Nigel Bumble</span></button>
+        </div>
+
+        <div id="stats" class="screen">
+          <div class="card">
+            <h2>Postępy</h2>
+            <div class="sum" id="statsSum"></div>
+            <div id="hardBox" class="listbox"><h3>Najtrudniejsze</h3><ul id="hard" class="wl"></ul></div>
+            <button id="statsClose" class="btn">Gotowe</button>
+          </div>
         </div>
 
         <div id="end" class="screen">
