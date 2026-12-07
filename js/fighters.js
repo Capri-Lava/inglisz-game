@@ -23,7 +23,7 @@ const HEROES = {
   },
   // świat kosmiczny: oryginalne postacie
   lord: {
-    name: 'Lord Snortle', weapons: ['saber', 'throw', 'blaster'], weapon: 'saber', blade: ['#ff2a2a', '#ffd0d0'],
+    name: 'Lord Nocturn', weapons: ['saber', 'throw', 'blaster'], weapon: 'saber', blade: ['#ff2a2a', '#ffd0d0'],
     leg: 12, torso: 18, headR: 6.5,
     idle: { x: 0, lift: 0, rot: 0, torso: 2, head: 2, aF: 40, eF: 70, aB: -10, eB: 60, tF: 16, kF: 20, tB: -16, kB: 12, w: 160, nock: 0, mouth: 0 },
   },
@@ -308,52 +308,50 @@ const Draw = (() => {
     if (F.weapon === 'paint') weapon(ctx, F, J);
   }
 
-  // ---------- Lord Snortle: napuszony kosmiczny arystokrata (oryginalna postać) ----------
+  // ---------- Lord Nocturn: groźny kosmiczny władca w czarnej masce (oryginalna postać) ----------
   function lord(ctx, F, J) {
     const A = J.ang;
-    inFrame(ctx, J.T, A.torso, () => { // płaszcz fioletowy ze złotym brzegiem
+    inFrame(ctx, J.T, A.torso, () => { // czarny płaszcz z czerwoną podszewką
       const sw = -F.cape * 6 + Math.sin(F.t / 300) * 1.2;
-      poly(ctx, [[-5, 0], [3, 0], [-1 + sw * 0.4, 19], [-13 + sw, 27], [-15 + sw * 1.2, 23]], '#c8102e');
-      poly(ctx, [[-4, 1], [2, 1], [-2 + sw * 0.4, 17], [-12 + sw, 24], [-13 + sw * 1.2, 21]], '#1b1b22');
+      poly(ctx, [[-5, 0], [3, 0], [-1 + sw * 0.4, 21], [-14 + sw, 29], [-16 + sw * 1.2, 24]], '#8e0b1c');
+      poly(ctx, [[-4, 1], [2, 1], [-2 + sw * 0.4, 19], [-13 + sw, 26], [-14 + sw * 1.2, 22]], '#0e0e12');
     });
-    cap(ctx, J.S, J.EB, 4, '#15151b'); cap(ctx, J.EB, J.HB, 3.6, '#15151b'); circ(ctx, J.HB, 2.1, '#f4f1ea');
-    leg(ctx, J.H, J.KB, J.FB, A.shinB, '#1a1a22', '#c8102e', true);
-    cap(ctx, J.H, J.T, 11, '#24242c');
+    cap(ctx, J.S, J.EB, 4, '#0d0d11'); cap(ctx, J.EB, J.HB, 3.6, '#0d0d11'); circ(ctx, J.HB, 2.2, '#1c1c22');
+    leg(ctx, J.H, J.KB, J.FB, A.shinB, '#0f0f14', '#1c1c22', true);
+    cap(ctx, J.H, J.T, 11, '#17171d');
     inFrame(ctx, J.H, A.torso, () => {
-      poly(ctx, [[-5.5, -17], [5.5, -17], [6.5, 3], [-6.5, 3]], '#24242c');
-      poly(ctx, [[-5.5, -15], [-3, -17], [6, -2], [6, 1]], '#e8b923'); // złota szarfa
-      [[-2, -12], [-2, -7], [-2, -2]].forEach(([x, y]) => rect(ctx, x, y, 1.6, 1.6, '#ffe58a'));
-      rect(ctx, -6.5, 0, 13, 2.4, '#2a1840'); rect(ctx, -1.2, 0, 2.4, 2.4, '#e8b923');
-      // wielkie epolety
-      poly(ctx, [[-7, -18], [3, -18], [4, -15], [-8, -15]], '#e8b923');
-      for (let i = -7; i <= 3; i += 2) rect(ctx, i, -15, 1, 3, '#c99a12');
-      // wysoki, spiczasty czerwony kołnierz
-      poly(ctx, [[-6, -17], [-11, -27], [-3, -19]], '#c8102e'); poly(ctx, [[4, -17], [8, -26], [1, -19]], '#c8102e');
+      poly(ctx, [[-5.5, -17], [5.5, -17], [6.5, 3], [-6.5, 3]], '#17171d');
+      // ciemne płyty zbroi z cienkimi czerwonymi szwami
+      poly(ctx, [[-5, -15], [5, -15], [4, -8], [-4, -8]], '#24242c');
+      rect(ctx, -0.4, -15, 0.8, 7, '#8e0b1c');
+      poly(ctx, [[-4.5, -6.5], [4.5, -6.5], [5, -1], [-5, -1]], '#202027');
+      rect(ctx, -6.5, 0, 13, 2.4, '#0b0b0e'); rect(ctx, -1.4, 0.2, 2.8, 2, '#8e0b1c');
+      // naramienniki z kolcami (stal)
+      poly(ctx, [[-8, -15], [-6, -19], [3, -19], [5, -15]], '#3a3c46');
+      poly(ctx, [[-6, -19], [-8, -24], [-3, -19]], '#3a3c46'); poly(ctx, [[0, -19], [1, -24], [3, -19]], '#3a3c46');
+      // wysoki, sztywny kołnierz
+      poly(ctx, [[-6, -17], [-10, -28], [-3, -19]], '#0e0e12'); poly(ctx, [[-5.4, -18], [-8.6, -26], [-3.6, -19.4]], '#8e0b1c');
     });
-    leg(ctx, J.H, J.KF, J.FF, A.shinF, '#22222a', '#c8102e', false);
+    leg(ctx, J.H, J.KF, J.FF, A.shinF, '#141419', '#1c1c22', false);
     inFrame(ctx, J.HC, A.head, () => {
-      circ(ctx, [0, 0], 6.5, '#8fd3c7'); // zielononiebieska skóra
-      circ(ctx, [0, 0.5], 5.2, '#9fe0d4');
-      poly(ctx, [[-6.5, -2], [-7.5, -8], [-3.5, -5]], '#8fd3c7'); // spiczaste ucho
-      // wysoka fryzura-czubek
-      poly(ctx, [[-6, -3], [-4, -9], [0, -14], [3, -10], [5, -5], [1, -6.5], [-2, -5]], '#f4f1ea');
-      rect(ctx, -0.5, -13, 1.2, 2, '#ffffff');
-      // czarna maska na oczy (jak na balu maskowym) ze złotym brzegiem
-      poly(ctx, [[-1, -3.8], [8.4, -3.6], [8, 0.6], [5.6, 0.2], [4.6, -0.6], [3.4, 0.4], [0, 0.4]], '#e8b923');
-      poly(ctx, [[-0.6, -3.3], [7.9, -3.1], [7.5, 0], [5.6, -0.4], [4.6, -1.1], [3.4, -0.2], [0.2, -0.2]], '#111116');
-      rect(ctx, 1.6, -2.2, 1.6, 1.2, '#ffe14a'); rect(ctx, 5.4, -2.1, 1.6, 1.2, '#ffe14a'); // świecące oczy
-      cap(ctx, [-0.6, -2], [-6.5, -1], 0.6, '#111116'); // wstążka
-      rect(ctx, 0.8, -5, 5.6, 1, '#f4f1ea'); // brew
-      rect(ctx, 6.4, -0.6, 1.6, 2.2, '#6fb8ab'); // nos
-      // podkręcane wąsy
-      poly(ctx, [[2, 2.4], [7.5, 2.2], [9.5, 0.4], [9, 3.4], [6, 3.6], [2.5, 3.6]], '#f4f1ea');
-      if (J.p.mouth > 0.3) rect(ctx, 3.4, 4, 3, 1.2 + J.p.mouth, '#3a1a3a');
-      else rect(ctx, 3.4, 4.4, 3, 0.8, '#3a1a3a');
+      // korona z czarnych kolców
+      poly(ctx, [[-5.5, -4], [-7, -13], [-3, -6]], '#0b0b0e');
+      poly(ctx, [[-2, -6], [-1, -16], [1.5, -6.5]], '#0b0b0e');
+      poly(ctx, [[2.5, -6], [5.5, -13], [5, -4]], '#0b0b0e');
+      // gładka, czarna maska bez twarzy
+      circ(ctx, [0, 0], 6.8, '#0b0b0e');
+      poly(ctx, [[0, -6.5], [6.4, -3], [7.4, 2.5], [4, 7.5], [-1, 6.5]], '#141419');
+      rect(ctx, 5.6, -4.4, 1, 8, '#26262e'); // połysk
+      // wąskie, skośne, świecące szczeliny oczu
+      poly(ctx, [[1.2, -2.6], [4.2, -1.4], [4, -0.6], [1.2, -1.6]], '#ff2a2a');
+      poly(ctx, [[5, -1.3], [7.6, -2.6], [7.6, -1.6], [5.2, -0.5]], '#ff2a2a');
+      rect(ctx, 2, -2.2, 1, 0.6, '#ffd0d0');
+      // pionowa rysa na masce
+      rect(ctx, 4.6, 1.4, 0.7, 4, '#2c2c34');
     });
-    stains(ctx, F, J);
     if (F.weapon === 'blaster') weapon(ctx, F, J);
-    cap(ctx, J.S, J.EF, 4.2, '#24242c'); cap(ctx, J.EF, J.HF, 3.8, '#24242c');
-    circ(ctx, J.HF, 2.3, '#f4f1ea');
+    cap(ctx, J.S, J.EF, 4.2, '#17171d'); cap(ctx, J.EF, J.HF, 3.8, '#17171d');
+    circ(ctx, J.HF, 2.4, '#26262e');
     if (F.weapon === 'saber') weapon(ctx, F, J);
   }
 
