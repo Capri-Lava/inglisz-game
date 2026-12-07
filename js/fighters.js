@@ -28,7 +28,7 @@ const HEROES = {
     idle: { x: 0, lift: 0, rot: 0, torso: 2, head: 2, aF: 40, eF: 70, aB: -10, eB: 60, tF: 16, kF: 20, tB: -16, kB: 12, w: 160, nock: 0, mouth: 0 },
   },
   cadet: {
-    name: 'Cadet Bumpkin', weapons: ['saber', 'blaster', 'throw'], weapon: 'saber', blade: ['#3dff5a', '#e2ffe6'],
+    name: 'Cadet Bumpkin', weapons: ['saber', 'blaster', 'throw'], weapon: 'saber', blade: ['#ffc21a', '#fff4c2'],
     leg: 11, torso: 16, headR: 7.5,
     idle: { x: 0, lift: 0, rot: 0, torso: 8, head: -4, aF: 30, eF: 105, aB: 15, eB: 115, tF: 20, kF: 26, tB: -18, kB: 14, w: 135, nock: 0, mouth: 0 },
   },
@@ -361,17 +361,19 @@ const Draw = (() => {
   function cadet(ctx, F, J) {
     const A = J.ang;
     inFrame(ctx, J.T, A.torso, () => { rect(ctx, -9, 0, 5, 11, '#8b95a3'); rect(ctx, -8, 2, 3, 2, '#ff5a3a'); }); // plecak
-    cap(ctx, J.S, J.EB, 4, '#d9661f'); cap(ctx, J.EB, J.HB, 3.6, '#d9661f'); circ(ctx, J.HB, 2.3, '#e9ecf0');
-    leg(ctx, J.H, J.KB, J.FB, A.shinB, '#d9661f', '#e9ecf0', true);
+    cap(ctx, J.S, J.EB, 4, '#d9661f'); cap(ctx, J.EB, J.HB, 3.6, '#d9661f'); circ(ctx, J.HB, 3.2, '#ffd43b');
+    leg(ctx, J.H, J.KB, J.FB, A.shinB, '#d9661f', '#5a3416', true);
     cap(ctx, J.H, J.T, 12, '#f07a2a');
     inFrame(ctx, J.H, A.torso, () => {
       poly(ctx, [[-6, -15], [6, -15], [6.5, 3], [-6.5, 3]], '#f07a2a');
       poly(ctx, [[-3.5, -13], [4.5, -13], [4.5, -5], [-3.5, -5]], '#e9ecf0'); // panel
       rect(ctx, -2, -11, 1.6, 1.6, '#3dff5a'); rect(ctx, 0.6, -11, 1.6, 1.6, '#ff3f3f'); rect(ctx, 3, -11, 1, 1.6, '#ffd43b');
       rect(ctx, -2, -8, 5, 1, '#8b95a3');
+      rect(ctx, -6, -3, 4, 4, '#3a6fd8'); rect(ctx, -5.5, -2.5, 1, 1, '#ffffff'); rect(ctx, -3.5, -0.5, 1, 1, '#ffffff'); // łata
+      rect(ctx, -6.5, -16, 2, 17, '#7a3a10'); rect(ctx, 4.5, -16, 2, 17, '#7a3a10'); // szelki
       rect(ctx, -6.5, 1, 13, 2.6, '#8b95a3'); rect(ctx, -1.5, 1, 3, 2.6, '#ffd43b');
     });
-    leg(ctx, J.H, J.KF, J.FF, A.shinF, '#f07a2a', '#e9ecf0', false);
+    leg(ctx, J.H, J.KF, J.FF, A.shinF, '#f07a2a', '#5a3416', false);
     // długie włosy (z tyłu głowy, falują przy ruchu)
     inFrame(ctx, J.HC, A.head, () => {
       const sw = -F.cape * 4 + Math.sin(F.t / 260) * 0.8;
@@ -385,16 +387,21 @@ const Draw = (() => {
       poly(ctx, [[-7, -1], [-6, -6], [-1, -8.5], [5, -7.5], [7.4, -4], [4, -5], [1, -3.5], [-2, -5], [-4, -2]], '#9a5420');
       rect(ctx, 1.6, -2.4, 2.6, 2.8, '#ffffff'); rect(ctx, 2.8, -1.6, 1.3, 1.6, '#111');
       rect(ctx, 4.6, -2.4, 2.4, 2.6, '#ffffff'); rect(ctx, 5.6, -1.6, 1.2, 1.6, '#111');
+      // gogle na czole
+      rect(ctx, -6.5, -6.6, 14, 1.4, '#4a2a10');
+      circ(ctx, [2.4, -6.2], 2.2, '#8b95a3'); circ(ctx, [6.2, -6.2], 2.1, '#8b95a3');
+      circ(ctx, [2.4, -6.2], 1.4, '#5ad1ff'); circ(ctx, [6.2, -6.2], 1.3, '#5ad1ff');
+      rect(ctx, 1.8, -6.9, 0.8, 0.8, '#ffffff');
       rect(ctx, 1, 1.2, 1, 1, '#c97a4a'); rect(ctx, 2.6, 1.8, 1, 1, '#c97a4a'); // piegi
       circ(ctx, [6.8, 1.2], 1.3, '#e8907a');
       if (J.p.mouth > 0.3) rect(ctx, 2.6, 3.2, 3.6, 1.4 + J.p.mouth * 1.4, '#5a2020');
-      else { rect(ctx, 2.6, 3.8, 3.8, 1, '#7a2a2a'); rect(ctx, 3.8, 4.8, 1.4, 1.2, '#ffffff'); } // ząbek
+      else { rect(ctx, 2.6, 3.8, 3.8, 1, '#7a2a2a'); rect(ctx, 3.2, 4.8, 1.1, 1.2, '#ffffff'); rect(ctx, 4.9, 4.8, 1.1, 1.2, '#ffffff'); } // szczerba
       rect(ctx, -4.5, 6.4, 9, 2, '#8b95a3'); // kołnierz skafandra
     });
     stains(ctx, F, J);
     if (F.weapon === 'blaster') weapon(ctx, F, J);
     cap(ctx, J.S, J.EF, 4.2, '#f07a2a'); cap(ctx, J.EF, J.HF, 3.8, '#f07a2a');
-    circ(ctx, J.HF, 2.5, '#e9ecf0');
+    circ(ctx, J.HF, 3.4, '#ffd43b'); circ(ctx, J.HF, 2.2, '#f2b800');
     if (F.weapon === 'saber') weapon(ctx, F, J);
   }
 
