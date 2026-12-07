@@ -197,9 +197,10 @@ button { font: inherit; cursor: pointer; }
 
 /* bez dużego tytułu: przyciski wyżej */
 #select .sub.sub0 { top: 5%; }
-#select .tempo { top: 12%; }
-#select .tempo.chap { top: 19%; }
-#select .sub { top: 27%; }
+#select .tempo { top: 11.5%; }
+#select .sub.sub1 { top: 19.5%; }
+#select .tempo.chap { top: 26%; }
+#select .sub.sub2 { top: 50%; }
 .pane.mid { display: none; }
 /* pasek tury i czasu na dole sceny */
 #tbar { position: absolute; left: 3%; right: 3%; bottom: 2.5%; display: none; align-items: center; gap: 6px; z-index: 1;
