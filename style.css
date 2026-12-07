@@ -186,3 +186,11 @@ button { font: inherit; cursor: pointer; }
 .wl span { font-style: italic; color: #555; text-align: right; }
 #statsClose { margin: 10px auto 0; flex: none; background: var(--red); color: #fff7e0; border: 2.5px solid var(--ink); border-radius: 14px; padding: 6px 18px 8px;
   font-family: 'Playfair Display SC', serif; font-weight: 900; font-size: 17px; letter-spacing: .05em; box-shadow: 3px 3px 0 var(--ink); }
+
+.endBtns { display: flex; justify-content: center; gap: 10px; flex: none; }
+.endBtns #again { margin: 10px 0 0; }
+#menu { margin: 10px 0 0; background: var(--paper); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 14px; padding: 6px 16px 8px;
+  font-family: 'Playfair Display SC', serif; font-weight: 900; font-size: 17px; letter-spacing: .05em; box-shadow: 3px 3px 0 var(--ink); }
+#menu:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+#stats .sum .row { display: flex; justify-content: space-between; gap: 8px; text-align: left; font-size: 15px; padding: 2px 0; }
+#stats .sum small { display: block; margin-top: 4px; font-size: 12px; }

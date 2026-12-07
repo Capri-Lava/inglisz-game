@@ -573,7 +573,10 @@
     $('#end').classList.remove('show'); $('#stats').classList.remove('show'); $('#select').classList.add('show');
     $('#hud').classList.remove('on');
   }
+  let lastSide = 'l';
   function choose(side) {
+    lastSide = side;
+    projectiles.length = 0; particles.length = 0;
     const key = WORLDS[world][side === 'l' ? 0 : 1], other = WORLDS[world][side === 'l' ? 1 : 0];
     Sound.init(); Sound.setTheme(world); Sound.startMusic(); Sound.play(world === 'space' ? 'saberOn' : 'good');
     P = new Fighter(key, 52, 1); C = new Fighter(other, 128, -1);
@@ -611,9 +614,15 @@
   });
   function showStats() {
     const seen = ACTIVE.filter(w => stats[w.en]);
-    const good = seen.filter(w => stats[w.en].e < .3 && stats[w.en].ok >= 2).length;
+    const mastered = w => stats[w.en] && stats[w.en].e < .3 && stats[w.en].ok >= 2;
+    let n = 0, ok = 0; seen.forEach(w => { n += stats[w.en].n; ok += stats[w.en].ok; });
     const stars = ACTIVE.filter(w => w.star);
-    $('#statsSum').innerHTML = `Opanowane <b>${good}</b> / ${ACTIVE.length}<br><small>podkreślone: ${stars.filter(w => stats[w.en] && stats[w.en].e < .3 && stats[w.en].ok >= 2).length} / ${stars.length}</small>`;
+    $('#statsSum').innerHTML =
+      `<div class="row"><span>Dobre odpowiedzi</span><b>${ok} / ${n}${n ? ` (${Math.round(ok / n * 100)}%)` : ''}</b></div>` +
+      `<div class="row"><span>Ćwiczone słówka</span><b>${seen.length} / ${ACTIVE.length}</b></div>` +
+      `<div class="row"><span>Opanowane</span><b>${ACTIVE.filter(mastered).length} / ${ACTIVE.length}</b></div>` +
+      `<div class="row"><span>Podkreślone opanowane</span><b>${stars.filter(mastered).length} / ${stars.length}</b></div>` +
+      `<small>Opanowane = co najmniej 2 razy dobrze i ostatnio bez błędów.</small>`;
     const hard = seen.filter(w => stats[w.en].e > 0).sort((a, b) => stats[b.en].e - stats[a.en].e).slice(0, 15);
     $('#hard').innerHTML = hard.map(w => `<li><b>${w.en}</b> <span>${w.pl} · ${stats[w.en].ok}/${stats[w.en].n}</span></li>`).join('');
     $('#hardBox').style.display = hard.length ? '' : 'none';
@@ -621,7 +630,8 @@
   }
   $('#statsBtn').addEventListener('click', () => { Sound.init(); Sound.play('pop'); showStats(); });
   $('#statsClose').addEventListener('click', () => { Sound.play('pop'); $('#stats').classList.remove('show'); });
-  $('#again').addEventListener('click', () => { Sound.play('pop'); toSelect(); });
+  $('#again').addEventListener('click', () => { Sound.play('pop'); $('#end').classList.remove('show'); choose(lastSide); });
+  $('#menu').addEventListener('click', () => { Sound.play('pop'); toSelect(); });
   const muteBtn = $('#mute');
   const setMuteUI = () => muteBtn.classList.toggle('off', Sound.isMuted());
   muteBtn.addEventListener('click', () => { Sound.init(); Sound.setMuted(!Sound.isMuted()); setMuteUI(); if (!Sound.isMuted()) Sound.startMusic(); });
