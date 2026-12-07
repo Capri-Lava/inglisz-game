@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Playfair+Display+SC:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div class="box">
@@ -34,7 +34,6 @@
           <g id="hand"><rect x="19.2" y="6" width="1.6" height="15" fill="#1a1a1a"/></g>
           <circle cx="20" cy="20" r="2" fill="#1a1a1a"/>
         </svg>
-        <div id="turn"></div>
       </div>
       <div class="pane">
         <div class="name r" id="nameC">Foe</div>
@@ -47,12 +46,13 @@
         <div id="say" class="say"></div>
         <div id="answers"></div>
         <div id="fx"></div>
+        <div id="tbar"><span id="turn"></span><div class="track"><i id="tbFill"></i></div></div>
 
         <div id="select" class="screen show">
-          <h1>Inglisz<br>Game</h1>
           <div class="tempo chap" id="chap"></div>
           <p class="sub">Wybierz bohatera</p>
           <button id="statsBtn" aria-label="Postępy"><svg viewBox="0 0 24 24"><path d="M4 20V11h4v9zM10 20V5h4v15zM16 20v-6h4v6z" fill="currentColor"/></svg></button>
+          <p class="sub sub0">Wybierz scenę</p>
           <div class="tempo"><button data-world="london">Londyn</button><button data-world="space">Kosmos</button></div>
           <button class="pickzone l" data-hero="l"><span>King Arthur</span></button>
           <button class="pickzone r" data-hero="r"><span>Nigel Bumble</span></button>
@@ -84,9 +84,9 @@
   </div>
   <div class="base"></div>
 </div>
-<script src="js/words.js?v=8"></script>
-<script src="js/audio.js?v=8"></script>
-<script src="js/fighters.js?v=8"></script>
-<script src="js/game.js?v=8"></script>
+<script src="js/words.js?v=10"></script>
+<script src="js/audio.js?v=10"></script>
+<script src="js/fighters.js?v=10"></script>
+<script src="js/game.js?v=10"></script>
 </body>
 </html>
