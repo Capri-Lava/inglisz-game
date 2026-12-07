@@ -357,7 +357,7 @@ const Draw = (() => {
     if (F.weapon === 'saber') weapon(ctx, F, J);
   }
 
-  // ---------- Cadet Bumpkin: niezdarny kadet w pomarańczowym skafandrze (oryginalna postać) ----------
+  // ---------- Cadet Bumpkin: niezdarny kadet w pomarańczowym skafandrze, długie włosy, bez hełmu (oryginalna postać) ----------
   function cadet(ctx, F, J) {
     const A = J.ang;
     inFrame(ctx, J.T, A.torso, () => { rect(ctx, -9, 0, 5, 11, '#8b95a3'); rect(ctx, -8, 2, 3, 2, '#ff5a3a'); }); // plecak
@@ -372,21 +372,24 @@ const Draw = (() => {
       rect(ctx, -6.5, 1, 13, 2.6, '#8b95a3'); rect(ctx, -1.5, 1, 3, 2.6, '#ffd43b');
     });
     leg(ctx, J.H, J.KF, J.FF, A.shinF, '#f07a2a', '#e9ecf0', false);
+    // długie włosy (z tyłu głowy, falują przy ruchu)
     inFrame(ctx, J.HC, A.head, () => {
-      circ(ctx, [0, 0], 7.5, '#bfe6ff'); // szyba hełmu (bańka)
-      circ(ctx, [0.6, 0.6], 5.4, '#f3c6a0'); // twarz
-      poly(ctx, [[-5, -3], [-3, -6.5], [0, -5], [2, -7], [3, -4.5], [-1, -3.5]], '#8a4b1c'); // sterczące włosy
+      const sw = -F.cape * 4 + Math.sin(F.t / 260) * 0.8;
+      poly(ctx, [[-6.5, -4], [-1, -7.5], [3, -7], [-1, -2], [-3, 6], [-5 + sw, 15], [-10 + sw, 14], [-9, 4]], '#7a3e14');
+      poly(ctx, [[-5, -3], [-2, -6], [-3, 4], [-6 + sw, 12], [-8 + sw, 11], [-7, 3]], '#9a5420');
+    });
+    inFrame(ctx, J.HC, A.head, () => {
+      circ(ctx, [0, 0], 6.8, '#f3c6a0'); // twarz
+      circ(ctx, [-5.6, 1.2], 1.8, '#f3c6a0'); // ucho
+      // grzywka
+      poly(ctx, [[-7, -1], [-6, -6], [-1, -8.5], [5, -7.5], [7.4, -4], [4, -5], [1, -3.5], [-2, -5], [-4, -2]], '#9a5420');
       rect(ctx, 1.6, -2.4, 2.6, 2.8, '#ffffff'); rect(ctx, 2.8, -1.6, 1.3, 1.6, '#111');
       rect(ctx, 4.6, -2.4, 2.4, 2.6, '#ffffff'); rect(ctx, 5.6, -1.6, 1.2, 1.6, '#111');
       rect(ctx, 1, 1.2, 1, 1, '#c97a4a'); rect(ctx, 2.6, 1.8, 1, 1, '#c97a4a'); // piegi
-      circ(ctx, [6.6, 1.2], 1.3, '#e8907a');
+      circ(ctx, [6.8, 1.2], 1.3, '#e8907a');
       if (J.p.mouth > 0.3) rect(ctx, 2.6, 3.2, 3.6, 1.4 + J.p.mouth * 1.4, '#5a2020');
       else { rect(ctx, 2.6, 3.8, 3.8, 1, '#7a2a2a'); rect(ctx, 3.8, 4.8, 1.4, 1.2, '#ffffff'); } // ząbek
-      // odblask i obręcz bańki
-      rect(ctx, -4.6, -5.4, 1.6, 2.6, '#ffffff'); rect(ctx, -3, -6.4, 1.4, 1, '#ffffff');
-      ctx.strokeStyle = C('#e9ecf0'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, 7); ctx.stroke();
-      rect(ctx, -5, 6.6, 10, 2, '#8b95a3'); // kołnierz
-      cap(ctx, [2, -7.5], [4, -13], 0.8, '#8b95a3'); circ(ctx, [4.2, -13.4], 1.6, '#ff3f3f'); // antenka
+      rect(ctx, -4.5, 6.4, 9, 2, '#8b95a3'); // kołnierz skafandra
     });
     stains(ctx, F, J);
     if (F.weapon === 'blaster') weapon(ctx, F, J);
