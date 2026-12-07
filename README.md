@@ -1,7 +1,7 @@
 # Inglisz Game
 
 Turowy pojedynek na słówka w stylu brytyjskiego komiksu, w ramce czerwonej budki telefonicznej.
-Dwa światy: Londyn (King Arthur kontra Nigel Bumble) i Kosmos (Lord Snortle kontra Cadet Bumpkin, miecze energetyczne i blastery). Dobra odpowiedź to Twój cios, zła odpowiedź to cios przeciwnika.
+Dwa światy: Londyn (King Arthur kontra Nigel Bumble) i Kosmos (Lord Nocturn kontra Cadet Bumpkin, miecze energetyczne i blastery). Dobra odpowiedź to Twój cios, zła odpowiedź to cios przeciwnika.
 
 - Słówka z podręcznika (`js/words.js`): rozdziały „Człowiek”, „Rodzina” (Życie rodzinne i towarzyskie) i „Dom”. Rozdziały wybiera się na ekranie startowym.
 - 90% pytań to słówka podkreślone, 10% pozostałe.
