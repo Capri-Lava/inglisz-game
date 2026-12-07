@@ -23,7 +23,7 @@ const HEROES = {
   },
   // świat kosmiczny: oryginalne postacie
   lord: {
-    name: 'Lord Snortle', weapons: ['saber', 'throw', 'blaster'], weapon: 'saber', blade: ['#ff3fd2', '#ffd6f6'],
+    name: 'Lord Snortle', weapons: ['saber', 'throw', 'blaster'], weapon: 'saber', blade: ['#ff2a2a', '#ffd0d0'],
     leg: 12, torso: 18, headR: 6.5,
     idle: { x: 0, lift: 0, rot: 0, torso: 2, head: 2, aF: 40, eF: 70, aB: -10, eB: 60, tF: 16, kF: 20, tB: -16, kB: 12, w: 160, nock: 0, mouth: 0 },
   },
@@ -313,22 +313,24 @@ const Draw = (() => {
     const A = J.ang;
     inFrame(ctx, J.T, A.torso, () => { // płaszcz fioletowy ze złotym brzegiem
       const sw = -F.cape * 6 + Math.sin(F.t / 300) * 1.2;
-      poly(ctx, [[-5, 0], [3, 0], [-1 + sw * 0.4, 19], [-13 + sw, 27], [-15 + sw * 1.2, 23]], '#e8b923');
-      poly(ctx, [[-4, 1], [2, 1], [-2 + sw * 0.4, 17], [-12 + sw, 24], [-13 + sw * 1.2, 21]], '#5b2a86');
+      poly(ctx, [[-5, 0], [3, 0], [-1 + sw * 0.4, 19], [-13 + sw, 27], [-15 + sw * 1.2, 23]], '#c8102e');
+      poly(ctx, [[-4, 1], [2, 1], [-2 + sw * 0.4, 17], [-12 + sw, 24], [-13 + sw * 1.2, 21]], '#1b1b22');
     });
-    cap(ctx, J.S, J.EB, 4, '#4a2370'); cap(ctx, J.EB, J.HB, 3.6, '#4a2370'); circ(ctx, J.HB, 2.1, '#f4f1ea');
-    leg(ctx, J.H, J.KB, J.FB, A.shinB, '#3b2a55', '#e8b923', true);
-    cap(ctx, J.H, J.T, 11, '#6b34a0');
+    cap(ctx, J.S, J.EB, 4, '#15151b'); cap(ctx, J.EB, J.HB, 3.6, '#15151b'); circ(ctx, J.HB, 2.1, '#f4f1ea');
+    leg(ctx, J.H, J.KB, J.FB, A.shinB, '#1a1a22', '#c8102e', true);
+    cap(ctx, J.H, J.T, 11, '#24242c');
     inFrame(ctx, J.H, A.torso, () => {
-      poly(ctx, [[-5.5, -17], [5.5, -17], [6.5, 3], [-6.5, 3]], '#6b34a0');
+      poly(ctx, [[-5.5, -17], [5.5, -17], [6.5, 3], [-6.5, 3]], '#24242c');
       poly(ctx, [[-5.5, -15], [-3, -17], [6, -2], [6, 1]], '#e8b923'); // złota szarfa
       [[-2, -12], [-2, -7], [-2, -2]].forEach(([x, y]) => rect(ctx, x, y, 1.6, 1.6, '#ffe58a'));
       rect(ctx, -6.5, 0, 13, 2.4, '#2a1840'); rect(ctx, -1.2, 0, 2.4, 2.4, '#e8b923');
       // wielkie epolety
       poly(ctx, [[-7, -18], [3, -18], [4, -15], [-8, -15]], '#e8b923');
       for (let i = -7; i <= 3; i += 2) rect(ctx, i, -15, 1, 3, '#c99a12');
+      // wysoki, spiczasty czerwony kołnierz
+      poly(ctx, [[-6, -17], [-11, -27], [-3, -19]], '#c8102e'); poly(ctx, [[4, -17], [8, -26], [1, -19]], '#c8102e');
     });
-    leg(ctx, J.H, J.KF, J.FF, A.shinF, '#4a3468', '#e8b923', false);
+    leg(ctx, J.H, J.KF, J.FF, A.shinF, '#22222a', '#c8102e', false);
     inFrame(ctx, J.HC, A.head, () => {
       circ(ctx, [0, 0], 6.5, '#8fd3c7'); // zielononiebieska skóra
       circ(ctx, [0, 0.5], 5.2, '#9fe0d4');
@@ -336,12 +338,12 @@ const Draw = (() => {
       // wysoka fryzura-czubek
       poly(ctx, [[-6, -3], [-4, -9], [0, -14], [3, -10], [5, -5], [1, -6.5], [-2, -5]], '#f4f1ea');
       rect(ctx, -0.5, -13, 1.2, 2, '#ffffff');
-      // monokl i oczy
-      rect(ctx, 1.4, -2.2, 1.4, 1.6, '#1a1a1a');
-      ctx.strokeStyle = C('#e8b923'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(4.6, -1.4, 2.2, 0, 7); ctx.stroke();
-      rect(ctx, 4.1, -2, 1.3, 1.5, '#1a1a1a');
-      cap(ctx, [4.6, 0.8], [2.5, 7], 0.5, '#e8b923');
-      rect(ctx, 0.8, -4.6, 5.6, 1.1, '#f4f1ea'); // brew
+      // czarna maska na oczy (jak na balu maskowym) ze złotym brzegiem
+      poly(ctx, [[-1, -3.8], [8.4, -3.6], [8, 0.6], [5.6, 0.2], [4.6, -0.6], [3.4, 0.4], [0, 0.4]], '#e8b923');
+      poly(ctx, [[-0.6, -3.3], [7.9, -3.1], [7.5, 0], [5.6, -0.4], [4.6, -1.1], [3.4, -0.2], [0.2, -0.2]], '#111116');
+      rect(ctx, 1.6, -2.2, 1.6, 1.2, '#ffe14a'); rect(ctx, 5.4, -2.1, 1.6, 1.2, '#ffe14a'); // świecące oczy
+      cap(ctx, [-0.6, -2], [-6.5, -1], 0.6, '#111116'); // wstążka
+      rect(ctx, 0.8, -5, 5.6, 1, '#f4f1ea'); // brew
       rect(ctx, 6.4, -0.6, 1.6, 2.2, '#6fb8ab'); // nos
       // podkręcane wąsy
       poly(ctx, [[2, 2.4], [7.5, 2.2], [9.5, 0.4], [9, 3.4], [6, 3.6], [2.5, 3.6]], '#f4f1ea');
@@ -350,7 +352,7 @@ const Draw = (() => {
     });
     stains(ctx, F, J);
     if (F.weapon === 'blaster') weapon(ctx, F, J);
-    cap(ctx, J.S, J.EF, 4.2, '#6b34a0'); cap(ctx, J.EF, J.HF, 3.8, '#6b34a0');
+    cap(ctx, J.S, J.EF, 4.2, '#24242c'); cap(ctx, J.EF, J.HF, 3.8, '#24242c');
     circ(ctx, J.HF, 2.3, '#f4f1ea');
     if (F.weapon === 'saber') weapon(ctx, F, J);
   }
