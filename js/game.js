@@ -12,6 +12,7 @@
   // ---------- tło: Londyn o zmierzchu + Camelot ----------
   function drawBG() {
     const g = bg.getContext('2d');
+    if (world === 'space') return drawSpace(g);
     const bands = ['#1d2b53', '#2e2f63', '#53306b', '#7e2553', '#b8405a', '#e8664a', '#ff9a52', '#ffc46b'];
     const top = 0, bot = 190, bh = (bot - top) / bands.length;
     bands.forEach((c, i) => {
@@ -67,15 +68,61 @@
     }
     g.fillStyle = '#4a4750'; g.fillRect(0, 218, W, 1);
   }
+  // ---------- tło: kosmos (oryginalne) ----------
+  function drawSpace(g) {
+    const bands = ['#05061a', '#090b26', '#0e1033', '#141443', '#1c1852', '#271c5e'];
+    const bh = 200 / bands.length;
+    bands.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * bh, W, bh + 1); });
+    // mgławica
+    [[40, 60, 34, '#3b1f6e'], [56, 70, 22, '#5a2a86'], [140, 120, 30, '#1f3f6e'], [128, 128, 16, '#2c5c8f']].forEach(([x, y, r, c]) => {
+      g.fillStyle = c; for (let yy = -r; yy <= r; yy += 2) for (let xx = -r; xx <= r; xx += 2) if (xx * xx + yy * yy * 3 < r * r && (xx + yy) % 4 === 0) g.fillRect(x + xx, y + yy, 2, 2);
+    });
+    // gwiazdy (stały pseudolosowy układ)
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 90; i++) { const x = rnd() * W | 0, y = rnd() * 190 | 0, b = rnd(); g.fillStyle = b > .85 ? '#ffffff' : b > .5 ? '#bcd0ff' : '#6b7bb8'; g.fillRect(x, y, 1, 1); if (b > .95) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } }
+    // planeta z pierścieniem
+    g.fillStyle = '#e07a3a'; g.beginPath(); g.arc(138, 52, 20, 0, 7); g.fill();
+    g.fillStyle = '#f2a35e'; for (let y = 38; y < 68; y += 6) g.fillRect(118, y, 40, 2);
+    g.fillStyle = '#b4572a'; g.beginPath(); g.arc(144, 58, 20, -0.4, 2.2); g.fill();
+    g.fillStyle = '#e07a3a'; g.beginPath(); g.arc(138, 52, 17, 0, 7); g.fill();
+    g.fillStyle = '#f2a35e'; for (let y = 40; y < 66; y += 7) g.fillRect(122, y, 32, 2);
+    g.strokeStyle = '#ffe0a8'; g.lineWidth = 2; g.beginPath(); g.ellipse(138, 54, 32, 6, -0.25, 0, 7); g.stroke();
+    // mały księżyc
+    g.fillStyle = '#c9d2e3'; g.beginPath(); g.arc(30, 28, 7, 0, 7); g.fill();
+    g.fillStyle = '#9aa6bd'; g.fillRect(27, 25, 3, 2); g.fillRect(32, 30, 2, 2);
+    // daleka stacja kosmiczna (okrągły pierścień z modułami)
+    g.strokeStyle = '#7c8aa8'; g.lineWidth = 2; g.beginPath(); g.ellipse(52, 120, 22, 9, 0, 0, 7); g.stroke();
+    g.fillStyle = '#9aa6bd'; g.fillRect(49, 104, 6, 32); g.fillRect(44, 117, 16, 6);
+    g.fillStyle = '#ffd43b'; [[50, 108], [53, 128], [46, 119], [57, 119]].forEach(([x, y]) => g.fillRect(x, y, 1, 1));
+    // statek-pasażer w oddali
+    g.fillStyle = '#d0d6e2'; g.fillRect(92, 150, 10, 3); g.fillRect(96, 148, 3, 2); g.fillStyle = '#5ad1ff'; g.fillRect(89, 151, 3, 1);
+    // horyzont: kopuły bazy
+    g.fillStyle = '#2a2f4a';
+    g.fillRect(0, 186, W, 14);
+    [[20, 186, 16], [70, 186, 10], [150, 186, 20]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.fill(); });
+    g.fillStyle = '#5ad1ff'; [[16, 178], [24, 176], [148, 174], [156, 178], [70, 181]].forEach(([x, y]) => g.fillRect(x, y, 2, 2));
+    g.fillStyle = '#ff5a8a'; g.fillRect(150, 162, 1, 4); g.fillRect(149, 161, 3, 1);
+    // metalowy pokład
+    g.fillStyle = '#3c4258'; g.fillRect(0, 200, W, H - 200);
+    for (let y = 200, r = 0; y < H; y += 10, r++) for (let x = (r % 2) * 12 - 12; x < W; x += 24) {
+      g.fillStyle = '#4a5170'; g.fillRect(x + 1, y + 1, 22, 8);
+      g.fillStyle = '#5c6488'; g.fillRect(x + 1, y + 1, 22, 1);
+      g.fillStyle = '#2e3346'; g.fillRect(x + 2, y + 3, 1, 1); g.fillRect(x + 21, y + 3, 1, 1);
+    }
+    g.fillStyle = '#5ad1ff'; g.fillRect(0, 218, W, 1); g.fillStyle = '#2a8fbf'; g.fillRect(0, 219, W, 1);
+    g.fillStyle = '#1e2233'; g.fillRect(0, 200, W, 1);
+  }
+  let world = 'london';
+  try { world = localStorage.getItem('inglisz-world') === 'space' ? 'space' : 'london'; } catch (e) {}
   drawBG();
 
   // ---------- stan ----------
   let P = null, C = null; // gracz, komputer
-  let mode = 'select', tempo = 1;
-  try { tempo = +localStorage.getItem('inglisz-tempo') || 1; } catch (e) {}
+  let mode = 'select';
+  const tempo = 4; // stały czas na odpowiedź: 4 s, potem skraca się o 5% (do 2 s)
   const projectiles = [], particles = [];
   let shake = 0;
-  let selA = new Fighter('arthur', 52, 1), selN = new Fighter('nigel', 128, -1);
+  let selA = new Fighter(WORLDS[world][0], 52, 1), selN = new Fighter(WORLDS[world][1], 128, -1);
 
   // ---------- pętla ----------
   let last = performance.now();
@@ -127,14 +174,20 @@
       g.rotate(r * 9);
       Draw.circ(g, [0, 0], 4.5, '#2a6fdb'); Draw.rect(g, -1.5, -6, 3, 3, '#e8d9a8');
       Draw.rect(g, 3, 2, 2, 2, '#4f93ff');
+    } else if (p.type === 'bolt') {
+      Draw.cap(g, [-9, 0], [5, 0], 2.6, p.col[0]); Draw.cap(g, [-8, 0], [4, 0], 1, p.col[1]);
+    } else if (p.type === 'saber') {
+      g.rotate(r * 16 * (p.spin || 1));
+      Draw.cap(g, [-3, 0], [3, 0], 3, '#a7b0bc');
+      Draw.cap(g, [3, 0], [20, 0], 3.4, p.col[0]); Draw.cap(g, [3, 0], [19, 0], 1.3, p.col[1]);
     } else if (p.type === 'boot') {
       g.rotate(r * 14 * (p.spin || 1));
       Draw.rect(g, -3, -6, 6, 7, '#d4a017'); Draw.rect(g, -3, -1, 9, 3.2, '#d4a017'); Draw.rect(g, -3, 1.6, 9, 0.8, '#5a4a10');
     }
     g.restore();
   }
-  function shoot(type, from, to, dur, arc, spin) {
-    return new Promise(res => projectiles.push({ type, x0: from[0], y0: from[1], x1: to[0], y1: to[1], t: 0, dur, arc, spin, onArrive: res }));
+  function shoot(type, from, to, dur, arc, spin, col) {
+    return new Promise(res => projectiles.push({ type, x0: from[0], y0: from[1], x1: to[0], y1: to[1], t: 0, dur, arc, spin, col, onArrive: res }));
   }
   function burst(x, y, colors, n, spread = 2.4, bounce = true, size = 1) {
     for (let i = 0; i < n; i++) particles.push({ x, y, vx: (Math.random() - .5) * spread * 2, vy: -Math.random() * spread - .5, c: colors[i % colors.length], life: 500 + Math.random() * 500, s: size + (Math.random() < .3 ? 1 : 0), bounce });
@@ -152,7 +205,7 @@
   }
 
   // ---------- reakcje ----------
-  function react(B, kind, dmg, weapon) {
+  function react(B, kind, dmg, weapon, col) {
     const [hx, hy] = B.world('T', GY);
     if (kind === 'miss') {
       boom(Math.random() < .5 ? 'MISS!' : 'WHOOSH!', hx, hy - 30, 'miss');
@@ -160,13 +213,16 @@
     }
     B.hp = Math.max(0, B.hp - dmg); updateHUD();
     B.flash = 260; shake = 220;
-    const words = { sword: ['CLANG!', 'SHING!'], lance: ['THUD!', 'POKE!'], bow: ['THWIP!', 'ZING!'], paint: ['SPLAT!', 'SPLOSH!'], broom: ['THWACK!', 'WHACK!'], kick: ['BONK!', 'BOINK!'] }[weapon];
+    const words = { sword: ['CLANG!', 'SHING!'], lance: ['THUD!', 'POKE!'], bow: ['THWIP!', 'ZING!'], paint: ['SPLAT!', 'SPLOSH!'], broom: ['THWACK!', 'WHACK!'], kick: ['BONK!', 'BOINK!'], saber: ['VZZT!', 'BZZOOM!'], throw: ['WHIRR!', 'ZWING!'], blaster: ['PEW!', 'ZAP!'] }[weapon];
     boom(B.hp <= 0 ? 'K.O.!' : words[Math.random() * 2 | 0], hx + (B.f > 0 ? 8 : -8), hy - 26, B.hp <= 0 ? 'ko' : '');
-    Sound.play({ sword: 'clang', lance: 'thwack', bow: 'thwack', paint: 'splat', broom: 'thwack', kick: 'bonk' }[weapon]);
+    Sound.play({ sword: 'clang', lance: 'thwack', bow: 'thwack', paint: 'splat', broom: 'thwack', kick: 'bonk', saber: 'saberHit', throw: 'saberHit', blaster: 'zap' }[weapon]);
     if (weapon === 'paint') {
       burst(hx, hy - 6, ['#2a6fdb', '#4f93ff', '#1b4fa8'], 22, 2.6);
       B.stains.push({ part: Math.random() < .5 ? 'head' : 'torso', x: (Math.random() - .3) * 6, y: Math.random() < .5 ? -4 : -10, r: 2.5 + Math.random() * 2, c: ['#2a6fdb', '#3f8bff'][Math.random() * 2 | 0], drips: [[-1, 4 + Math.random() * 4], [1.5, 2 + Math.random() * 3]] });
       if (B.stains.length > 7) B.stains.shift();
+    } else if (weapon === 'saber' || weapon === 'throw' || weapon === 'blaster') {
+      const c2 = col || ['#ffffff', '#ffffff'];
+      burst(hx, hy - 6, [c2[0], c2[1], '#ffffff'], 16, 2.2, false);
     } else burst(hx, hy - 6, ['#ffe14a', '#ffffff', '#ff9a3a'], 12, 2, false);
     if (B.hp <= 0) return knockout(B);
     B.stars = dmg > 14 ? 1100 : 500;
@@ -197,7 +253,7 @@
     ]);
   }
   function celebrate(A) {
-    const up = A.key === 'arthur'
+    const up = A.key === 'arthur' || A.key === 'lord'
       ? { lift: 10, aF: 175, eF: 0, w: 180, aB: 150, eB: 20, torso: -4 }
       : { lift: 9, aF: 160, eF: 30, aB: 200, eB: 40, tF: 70, kF: 80, torso: -6, head: 10 };
     const keys = [];
@@ -212,7 +268,7 @@
     const stride = (x, a) => ({ x, tF: a ? 35 : -25, kF: a ? 15 : 35, tB: a ? -30 : 30, kB: a ? 30 : 10, lift: a ? 3 : 1 });
     let resolve; const done = new Promise(r => resolve = r);
     let reaction = Promise.resolve();
-    const impact = () => { reaction = hit ? react(B, 'hit', dmg, weapon) : react(B, 'miss'); };
+    const impact = () => { reaction = hit ? react(B, 'hit', dmg, weapon, A.h.blade) : react(B, 'miss'); };
     const pre = () => { if (!hit) dodge(B); };
     const back = () => A.toIdle(380);
     let keys;
@@ -224,6 +280,42 @@
           { d: 170, p: { x: D - 29, aF: 200, eF: 20, w: 205, torso: -12, aB: -40, eB: 40, tF: 30, kF: 20, tB: -20, kB: 15, lift: 0 }, e: 'out', ev: pre },
           { d: 110, p: { aF: 80, eF: 5, w: 92, torso: 22, head: 6 }, e: 'in', ev: () => Sound.play('shing'), end: impact },
           { d: 280, p: {} },
+        ]; break;
+      case 'saber':
+        keys = [
+          { d: 170, set: { weapon: 'saber' }, p: stride(D * 0.35, 1), e: 'in', ev: () => Sound.play('saberHum') },
+          { d: 160, p: stride(D - 33, 0), e: 'lin' },
+          { d: 170, p: { x: D - 31, aF: 200, eF: 20, w: 205, torso: -12, aB: -40, eB: 40, tF: 30, kF: 20, tB: -20, kB: 15, lift: 0 }, e: 'out', ev: pre },
+          { d: 110, p: { aF: 80, eF: 5, w: 92, torso: 22, head: 6 }, e: 'in', ev: () => Sound.play('saberSwing'), end: impact },
+          { d: 160, p: { aF: 150, eF: 10, w: 170, torso: 8 }, e: 'out' },
+          { d: 120, p: { aF: 70, eF: 5, w: 80, torso: 18 }, e: 'in', ev: () => Sound.play('saberSwing') },
+          { d: 220, p: {} },
+        ]; break;
+      case 'throw':
+        keys = [
+          { d: 260, set: { weapon: 'saber' }, p: { aF: -60, eF: 30, w: -50, torso: -14, tF: 30, kF: 20, tB: -25, kB: 20, aB: 40, eB: 40 }, ev: () => { pre(); Sound.play('saberHum'); } },
+          { d: 140, p: { aF: 120, eF: 10, w: 120, torso: 18 }, e: 'out', end: () => {
+              Sound.play('saberSpin');
+              const from = A.world('HF', GY), to = B.world('T', GY);
+              A.weapon = 'none';
+              const tgt = hit ? to : [to[0], to[1] - 34];
+              shoot('saber', from, tgt, 380, 10, 1, A.h.blade).then(() => {
+                impact(); Sound.play('saberSpin');
+                shoot('saber', tgt, A.world('HF', GY), 420, -14, -1, A.h.blade).then(() => { A.weapon = 'saber'; Sound.play('saberHum'); });
+              });
+            } },
+          { d: 900, p: { aF: 100, eF: 30, w: 110, torso: 6 } },
+        ]; break;
+      case 'blaster':
+        keys = [
+          { d: 220, set: { weapon: 'blaster' }, p: { aF: 88, eF: 0, w: 92, aB: 30, eB: 60, torso: -6, tF: 30, kF: 10, tB: -25, kB: 10 } },
+          ...[0, 1, 2].map(i => ({ d: 110, p: { aF: i % 2 ? 92 : 84, torso: i % 2 ? -4 : -9 }, ev: () => {
+              Sound.play('pew'); if (i === 0) pre();
+              const from = A.world('HF', GY), to = B.world('T', GY);
+              const tgt = hit ? [to[0], to[1] + 2 - i * 3] : [to[0] + A.f * 70, to[1] - 18 - i * 6];
+              shoot('bolt', from, tgt, hit ? 150 : 260, 0, 1, A.h.blade).then(() => { if (i === 2) impact(); });
+            } })),
+          { d: 380, p: { aF: 60, eF: 40 } },
         ]; break;
       case 'bow':
         keys = [
@@ -477,25 +569,30 @@
   function toSelect() {
     mode = 'select';
     projectiles.length = 0; particles.length = 0;
-    selA = new Fighter('arthur', 52, 1); selN = new Fighter('nigel', 128, -1);
+    selA = new Fighter(WORLDS[world][0], 52, 1); selN = new Fighter(WORLDS[world][1], 128, -1);
     $('#end').classList.remove('show'); $('#stats').classList.remove('show'); $('#select').classList.add('show');
     $('#hud').classList.remove('on');
   }
-  function choose(key) {
-    Sound.init(); Sound.startMusic(); Sound.play('good');
-    const other = key === 'arthur' ? 'nigel' : 'arthur';
+  function choose(side) {
+    const key = WORLDS[world][side === 'l' ? 0 : 1], other = WORLDS[world][side === 'l' ? 1 : 0];
+    Sound.init(); Sound.setTheme(world); Sound.startMusic(); Sound.play(world === 'space' ? 'saberOn' : 'good');
     P = new Fighter(key, 52, 1); C = new Fighter(other, 128, -1);
     $('#nameP').textContent = P.h.name; $('#nameC').textContent = C.h.name;
     $('#select').classList.remove('show');
     fight();
   }
   document.querySelectorAll('[data-hero]').forEach(b => b.addEventListener('click', () => choose(b.dataset.hero)));
-  document.querySelectorAll('[data-tempo]').forEach(b => {
-    b.classList.toggle('on', +b.dataset.tempo === tempo);
+  const heroLabels = () => document.querySelectorAll('[data-hero]').forEach(b => { b.querySelector('span').textContent = HEROES[WORLDS[world][b.dataset.hero === 'l' ? 0 : 1]].name; });
+  heroLabels();
+  document.querySelectorAll('[data-world]').forEach(b => {
+    b.classList.toggle('on', b.dataset.world === world);
     b.addEventListener('click', () => {
-      tempo = +b.dataset.tempo; try { localStorage.setItem('inglisz-tempo', tempo); } catch (e) {}
-      document.querySelectorAll('[data-tempo]').forEach(x => x.classList.toggle('on', x === b));
-      Sound.init(); Sound.play('tick');
+      if (world === b.dataset.world) return;
+      world = b.dataset.world; try { localStorage.setItem('inglisz-world', world); } catch (e) {}
+      document.querySelectorAll('[data-world]').forEach(x => x.classList.toggle('on', x === b));
+      drawBG(); heroLabels();
+      selA = new Fighter(WORLDS[world][0], 52, 1); selN = new Fighter(WORLDS[world][1], 128, -1);
+      Sound.init(); Sound.setTheme(world); Sound.play(world === 'space' ? 'saberOn' : 'tick');
     });
   });
   const chapBox = $('#chap');
