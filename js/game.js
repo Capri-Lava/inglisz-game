@@ -442,23 +442,40 @@
     return w;
   }
   function distractors(w) {
-    const ok = d => d.en !== w.en && !overlap(w, d);
-    const tricky = [];
-    (conf[w.en] || []).forEach(e => ok(byEn[e]) && chapters.includes(byEn[e].ch) && tricky.push(byEn[e]));
-    ACTIVE.forEach(d => {
-      if (!ok(d) || tricky.includes(d)) return;
-      const L = lev(d.en.toLowerCase(), w.en.toLowerCase());
-      if (L <= Math.max(2, w.en.length / 3) || (d.en.slice(0, 3) === w.en.slice(0, 3) && d.en.length > 3)) tricky.push(d);
-    });
-    const sameCat = ACTIVE.filter(d => ok(d) && d.cat === w.cat && !tricky.includes(d));
-    const other = ACTIVE.filter(d => ok(d) && d.cat !== w.cat);
+    // Dystraktory blisko znaczeniowo: mylące pary, ta sama kategoria, ta sama płeć (dla osób), podobna budowa (słowo / wyrażenie)
+    const g = GENDER[w.en];
+    const words = x => x.en.split(' ').length;
+    const ok = d => d.en !== w.en && !overlap(w, d) && (g ? GENDER[d.en] === g : !GENDER[d.en] || w.cat !== 'rodzina');
+    const sameShape = d => (words(d) > 1) === (words(w) > 1);
+    const sim = d => { const L = lev(d.en.toLowerCase(), w.en.toLowerCase()); return L <= Math.max(2, w.en.length / 3) || (d.en.slice(0, 3) === w.en.slice(0, 3) && d.en.length > 3); };
+    const conf_ = (conf[w.en] || []).map(e => byEn[e]).filter(d => d && ok(d) && chapters.includes(d.ch));
+    const cat = ACTIVE.filter(d => ok(d) && d.cat === w.cat);
+    const tiers = [
+      conf_,
+      cat.filter(d => sameShape(d) && sim(d)),
+      cat.filter(sameShape),
+      cat,
+      ACTIVE.filter(d => ok(d) && d.ch === w.ch && sameShape(d)),
+      ACTIVE.filter(ok),
+      ACTIVE.filter(d => d.en !== w.en && !overlap(w, d)),
+    ];
     const res = [];
-    const add = list => { const c = list.filter(d => !res.includes(d) && !res.some(r => overlap(r, d))); if (c.length) res.push(pick(c)); };
-    // 1 mylący + 1 łatwy, czasem 2 mylące (rośnie z czasem)
-    add(tricky.length ? tricky : sameCat);
-    if (Math.random() < Math.min(0.6, 0.15 + qn * 0.04)) add(sameCat.length ? sameCat : other); else add(other);
-    while (res.length < 2) add(ACTIVE.filter(ok));
+    for (const t of tiers) {
+      const c = t.filter(d => !res.includes(d) && !res.some(r => overlap(r, d)));
+      while (res.length < 2 && c.length) res.push(c.splice(Math.random() * c.length | 0, 1)[0]);
+      if (res.length >= 2) break;
+    }
     return res;
+  }
+
+  // ---------- czytanie na głos (brytyjski angielski) ----------
+  const TTS = window.speechSynthesis;
+  let voice = null;
+  const pickVoice = () => { if (!TTS) return; const v = TTS.getVoices(); voice = v.find(x => x.lang === 'en-GB') || v.find(x => /^en/.test(x.lang)) || null; };
+  if (TTS) { pickVoice(); TTS.onvoiceschanged = pickVoice; }
+  function speak(text) {
+    if (!TTS || Sound.isMuted()) return;
+    try { TTS.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; if (voice) u.voice = voice; u.rate = 0.9; TTS.speak(u); } catch (e) {}
   }
 
   // ---------- UI ----------
@@ -477,6 +494,7 @@
         const r = Math.min(1, (now - t0) / ms);
         clockHand.setAttribute('transform', `rotate(${r * 360} 20 20)`);
         clockArc.style.strokeDashoffset = (r * 100).toFixed(2);
+        tbFill.style.width = ((1 - r) * 100).toFixed(1) + '%';
         const tk = Math.floor(r * 4); if (tk !== lastTick) { lastTick = tk; if (tk > 0 && tk < 4) Sound.play('tick'); }
         if (r >= 1) { timerRAF = null; return res('timeout'); }
         timerRAF = requestAnimationFrame(step);
@@ -485,7 +503,8 @@
       runClock.cancel = () => { cancelAnimationFrame(timerRAF); timerRAF = null; };
     });
   }
-  function resetClock() { clockHand.setAttribute('transform', 'rotate(0 20 20)'); clockArc.style.strokeDashoffset = 0; }
+  const tbFill = $('#tbFill');
+  function resetClock() { clockHand.setAttribute('transform', 'rotate(0 20 20)'); clockArc.style.strokeDashoffset = 0; tbFill.style.width = '100%'; }
 
   function ask(word, dir) {
     return new Promise(resolve => {
@@ -495,6 +514,7 @@
       sayEl.innerHTML = `<span class="lang">${dir === 0 ? 'PL' : 'EN'}</span>${q}`;
       sayEl.className = 'say show';
       C.talk = 650; Sound.play('pop');
+      if (dir === 1) setTimeout(() => speak(word.en), 150);
       ansEl.innerHTML = '';
       let done = false;
       const finish = (chosen, btn) => {
@@ -505,7 +525,8 @@
         if (btn && !good) btn.classList.add('wrong');
         if (!btn) ansEl.classList.add('late');
         Sound.play(good ? 'good' : 'bad');
-        setTimeout(() => { sayEl.className = 'say'; ansEl.innerHTML = ''; ansEl.classList.remove('late'); resolve(good); }, good ? 450 : 1100);
+        setTimeout(() => speak(word.en), good ? 250 : 650);
+        setTimeout(() => { sayEl.className = 'say'; ansEl.innerHTML = ''; ansEl.classList.remove('late'); resolve(good); }, good ? 1100 : 1500);
       };
       setTimeout(() => {
         opts.forEach((o, i) => {
@@ -535,6 +556,7 @@
       const dir = (qn + Math.floor(qn / 4)) % 2; // 0: PL→EN, 1: EN→PL
       $('#turn').textContent = attackTurn ? 'Atak' : 'Obrona';
       $('#turn').className = attackTurn ? 'atk' : 'def';
+      $('#tbar').className = 'on ' + (attackTurn ? 'atk' : 'def'); resetClock();
       const w = nextWord();
       const good = await ask(w, dir);
       asked++; record(w, good); if (good) right++; else if (!missed.includes(w)) missed.push(w);
@@ -556,7 +578,7 @@
   }
 
   function showEnd(win) {
-    $('#hud').classList.remove('on');
+    $('#hud').classList.remove('on'); $('#tbar').className = '';
     $('#endTitle').textContent = win ? 'Victory!' : 'Defeat';
     $('#endScore').textContent = `${right} / ${asked}`;
     const list = $('#missed');
@@ -570,12 +592,13 @@
     mode = 'select';
     projectiles.length = 0; particles.length = 0;
     selA = new Fighter(WORLDS[world][0], 52, 1); selN = new Fighter(WORLDS[world][1], 128, -1);
-    $('#end').classList.remove('show'); $('#stats').classList.remove('show'); $('#select').classList.add('show');
+    $('#end').classList.remove('show'); $('#stats').classList.remove('show'); $('#select').classList.add('show'); $('#tbar').className = '';
     $('#hud').classList.remove('on');
   }
   let lastSide = 'l';
   function choose(side) {
     lastSide = side;
+    if (TTS && !Sound.isMuted()) { try { TTS.speak(new SpeechSynthesisUtterance('')); } catch (e) {} }
     projectiles.length = 0; particles.length = 0;
     const key = WORLDS[world][side === 'l' ? 0 : 1], other = WORLDS[world][side === 'l' ? 1 : 0];
     Sound.init(); Sound.setTheme(world); Sound.startMusic(); Sound.play(world === 'space' ? 'saberOn' : 'good');

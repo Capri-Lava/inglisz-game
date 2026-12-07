@@ -261,6 +261,8 @@ daughter-in-law|synowa|rodzina|*
 ex-husband|były mąż|rodzina
 ex-wife|była żona|rodzina
 father-in-law|teść|rodzina|*
+mother-in-law|teściowa|rodzina
+brother-in-law|szwagier|rodzina
 flatmate|współlokator (mieszkanie)|rodzina|*
 foster children|przybrane dzieci|rodzina|*
 foster parents|przybrani rodzice|rodzina|*
@@ -470,3 +472,15 @@ WORDS_RAW.trim().split('\n').forEach(l => {
   const [en, pl, cat, star] = l.split('|');
   WORDS.push({ en, pl, cat, star: star === '*', ch: CHAPTERS[CHAPTERS.length - 1] });
 });
+
+// Płeć osób: dystraktory dobierane tej samej płci, żeby odpowiedź nie była oczywista
+const GENDER = {};
+('father-in-law son-in-law brother-in-law brother husband groom nephew uncle stepfather grandfather boyfriend ex-husband son widower ' +
+ 'twin|m').split('|')[0].trim().split(' ').forEach(w => GENDER[w] = 'm');
+'mother-in-law daughter-in-law sister-in-law sister wife bride niece aunt stepmother grandmother girlfriend ex-wife mother daughter widow'
+  .split(' ').forEach(w => GENDER[w] = 'f');
+delete GENDER.twin;
+'cousin child children parents grandparents grandchildren siblings relative acquaintance flatmate roommate best friend foster children foster parents an only child'
+  .split(' ').forEach(() => {});
+['cousin', 'child', 'children', 'parents', 'grandparents', 'grandchildren', 'siblings', 'relative', 'acquaintance', 'flatmate', 'roommate',
+ 'best friend', 'foster children', 'foster parents', 'an only child', 'twin', 'adult', 'grown-up', 'teenager'].forEach(w => GENDER[w] = 'n');
